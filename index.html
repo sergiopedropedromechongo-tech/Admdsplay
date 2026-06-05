@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Meu Tech Store - Descubra Apps Incríveis</title>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #eef2f7 100%);
+            min-height: 100vh;
+        }
+
+        /* Header Estilo da foto */
+        .store-header {
+            background: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, #1e6f5c, #289672);
+            width: 45px;
+            height: 45px;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0f2b3d, #1e6f5c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo p {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #f3f4f6;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            gap: 0.5rem;
+            min-width: 250px;
+        }
+
+        .search-box i {
+            color: #9ca3af;
+        }
+
+        .search-box input {
+            border: none;
+            background: none;
+            outline: none;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .stats-badge {
+            background: #e5e7eb;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        /* Hero Banner igual da foto */
+        .hero {
+            background: linear-gradient(120deg, #0f2b3d, #1e6f5c);
+            margin: 1.5rem 2rem;
+            border-radius: 2rem;
+            padding: 2rem;
+            color: white;
+            text-align: center;
+        }
+
+        .hero h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .hero p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 3rem;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin: 2rem 0 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .section-title h2 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .section-title span {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        /* Grid de Apps - Cards menores com ícones (igual Play Store) */
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .app-card {
+            background: white;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .app-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Ícone do app - pequeno e arredondado igual Play Store */
+        .app-icon {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 0.8rem;
+            background: #f1f3f4;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .app-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .app-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .app-name i {
+            color: #10b981;
+            font-size: 0.7rem;
+        }
+
+        .app-desc {
+            font-size: 0.7rem;
+            color: #6b7280;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+            padding: 0 0.3rem;
+        }
+
+        .badge-disponivel {
+            display: inline-block;
+            background: #e8eaed;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.6rem;
+            font-weight: 500;
+            color: #1e6f5c;
+            margin-bottom: 0.5rem;
+        }
+
+        .app-footer {
+            display: flex;
+            justify-content: center;
+            margin-top: 0.5rem;
+        }
+
+        .download-btn {
+            background: #1e6f5c;
+            color: white;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .download-btn:hover {
+            background: #0e5a48;
+            transform: scale(1.02);
+        }
+
+        /* Modal de detalhes */
+        .modal-detail {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-detail-content {
+            background: white;
+            max-width: 400px;
+            width: 90%;
+            border-radius: 2rem;
+            overflow: hidden;
+            animation: fadeInScale 0.2s ease;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.95);}
+            to { opacity: 1; transform: scale(1);}
+        }
+
+        .modal-header {
+            background: #f1f3f4;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .modal-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .modal-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-info {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .modal-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-info p {
+            color: #4b5563;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+
+        .modal-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #1e6f5c;
+            color: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: 2rem;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            background: rgba(0,0,0,0.5);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            grid-column: 1 / -1;
+            padding: 4rem;
+            background: white;
+            border-radius: 2rem;
+            color: #6b7280;
+        }
+
+        .loader {
+            text-align: center;
+            grid-column: 1 / -1;
+            padding: 3rem;
+            color: #1e6f5c;
+        }
+
+        footer {
+            background: #1f2937;
+            color: #9ca3af;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; text-align: center; }
+            .hero { margin: 1rem; padding: 1rem; }
+            .hero h2 { font-size: 1.2rem; }
+            .container { padding: 0 1rem 2rem; }
+            .apps-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; }
+            .app-icon { width: 70px; height: 70px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="store-header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-store"></i></div>
+                <div>
+                    <h1>Meu Tech Store</h1>
+                    <p>Descubra aplicativos incríveis</p>
+                </div>
+            </div>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Buscar aplicativos...">
+            </div>
+            <div class="stats-badge" id="totalAppsBadge">
+                <i class="fas fa-mobile-alt"></i> Carregando...
+            </div>
+        </div>
+    </div>
+
+    <div class="hero">
+        <h2><i class="fas fa-download"></i> Baixe os melhores apps</h2>
+        <p>Toque em "Baixar" Para começar a fazer o Download</p>
+    </div>
+
+    <div class="container">
+        <div class="section-title">
+            <h2>Apps Disponíveis</h2>
+            <span><i class="fas fa-sync-alt"></i> Atualizado em tempo real</span>
+        </div>
+        <div id="appsGrid" class="apps-grid">
+            <div class="loader"><i class="fas fa-spinner fa-pulse"></i> Carregando aplicativos...</div>
+        </div>
+    </div>
+
+    <!-- Modal de detalhes do App -->
+    <div id="detailModal" class="modal-detail">
+        <div class="close-modal" id="closeModalBtn">&times;</div>
+        <div class="modal-detail-content" id="modalContent">
+            <!-- Preenchido dinamicamente -->
+        </div>
+    </div>
+
+    </footer>
+
+    <script>
+        // Configuração Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyA43U7ilw_-lkrFf9Z0oAf0drLUGSPOglo",
+            authDomain: "painel-4f358.firebaseapp.com",
+            databaseURL: "https://painel-4f358-default-rtdb.firebaseio.com",
+            projectId: "painel-4f358",
+            storageBucket: "painel-4f358.firebasestorage.app",
+            messagingSenderId: "612093765239",
+            appId: "1:612093765239:android:ac1dfc6a80fa4eaa8b8872"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const appsRef = database.ref('apps');
+
+        const appsGrid = document.getElementById('appsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const totalAppsBadge = document.getElementById('totalAppsBadge');
+        const detailModal = document.getElementById('detailModal');
+        const modalContent = document.getElementById('modalContent');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        let allApps = [];
+
+        function closeModal() {
+            detailModal.style.display = 'none';
+        }
+
+        function showAppDetails(app) {
+            const imgUrl = app.imageUrl && app.imageUrl !== '' ? app.imageUrl : 'https://placehold.co/200x200/1e6f5c/ffffff?text=App';
+            const safeLink = app.link && app.link.startsWith('http') ? app.link : (app.link ? 'https://' + app.link : '#');
+            modalContent.innerHTML = `
+                <div class="modal-header">
+                    <div class="modal-icon">
+                        <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(app.name)}" onerror="this.src='https://placehold.co/200x200/ef4444/ffffff?text=Erro'">
+                    </div>
+                </div>
+                <div class="modal-info">
+                    <h3><i class="fas fa-cube"></i> ${escapeHtml(app.name)}</h3>
+                    <p><i class="fas fa-align-left"></i> <strong>Descrição:</strong><br>${escapeHtml(app.description || 'Sem descrição adicional.')}</p>
+                    <p><i class="fas fa-link"></i> <strong>Link:</strong><br>${escapeHtml(app.link || 'Não informado')}</p>
+                    <a href="${escapeHtml(safeLink)}" target="_blank" class="modal-link" rel="noopener noreferrer">
+                        <i class="fas fa-download"></i> Baixar / Instalar
+                    </a>
+                </div>
+            `;
+            detailModal.style.display = 'flex';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        function renderApps(filterText = '') {
+            let filteredApps = allApps;
+            if (filterText.trim() !== '') {
+                const searchLower = filterText.toLowerCase();
+                filteredApps = allApps.filter(app => 
+                    app.name.toLowerCase().includes(searchLower) || 
+                    (app.description && app.description.toLowerCase().includes(searchLower))
+                );
+            }
+
+            totalAppsBadge.innerHTML = `<i class="fas fa-mobile-alt"></i> ${filteredApps.length} app${filteredApps.length !== 1 ? 's' : ''}`;
+
+            if (filteredApps.length === 0) {
+                appsGrid.innerHTML = `<div class="empty-state">
+                    <i class="fas fa-box-open" style="font-size: 3rem; opacity: 0.5;"></i>
+                    <h3 style="margin-top: 1rem;">Nenhum aplicativo encontrado</h3>
+                    <p>Tente outra busca ou volte mais tarde.</p>
+                </div>`;
+                return;
+            }
+
+            let html = '';
+            filteredApps.forEach(app => {
+                const imgUrl = app.imageUrl && app.imageUrl !== '' ? app.imageUrl : 'https://placehold.co/200x200/e5e7eb/374151?text=App';
+                const shortDesc = app.description ? (app.description.length > 50 ? app.description.substring(0, 50) + '...' : app.description) : 'Clique para ver detalhes';
+                
+                html += `
+                    <div class="app-card" data-id="${app.id}">
+                        <div class="app-icon">
+                            <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(app.name)}" onerror="this.src='https://placehold.co/200x200/f87171/ffffff?text=App'">
+                        </div>
+                        <div class="app-name">
+                            ${escapeHtml(app.name.length > 18 ? app.name.substring(0, 18) + '...' : app.name)}
+                            <i class="fas fa-check-circle" title="Verificado"></i>
+                        </div>
+                        <div class="badge-disponivel"><i class="fas fa-star"></i> Disponível</div>
+                        <div class="app-desc">${escapeHtml(shortDesc)}</div>
+                        <div class="app-footer">
+                            <button class="download-btn view-details" data-id="${app.id}">
+                                <i class="fas fa-download"></i> Baixar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            appsGrid.innerHTML = html;
+
+            document.querySelectorAll('.view-details').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const card = btn.closest('.app-card');
+                    const appId = card.getAttribute('data-id');
+                    const app = allApps.find(a => a.id === appId);
+                    if (app) showAppDetails(app);
+                });
+            });
+
+            document.querySelectorAll('.app-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (e.target.tagName === 'BUTTON' || e.target.closest('.download-btn')) return;
+                    const appId = card.getAttribute('data-id');
+                    const app = allApps.find(a => a.id === appId);
+                    if (app) showAppDetails(app);
+                });
+            });
+        }
+
+        appsRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            const appsArray = [];
+            if (data) {
+                for (let key in data) {
+                    if (data.hasOwnProperty(key)) {
+                        appsArray.push({
+                            id: key,
+                            name: data[key].name || 'Sem nome',
+                            description: data[key].description || 'Descrição não fornecida.',
+                            imageUrl: data[key].imageUrl || '',
+                            link: data[key].link || '#',
+                            updatedAt: data[key].updatedAt || null
+                        });
+                    }
+                }
+            }
+            appsArray.sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            allApps = appsArray;
+            renderApps(searchInput.value);
+        }, (error) => {
+            console.error("Erro Firebase:", error);
+            appsGrid.innerHTML = `<div class="empty-state"><i class="fas fa-wifi"></i> Erro de conexão.<br><small>${error.message}</small></div>`;
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            renderApps(e.target.value);
+        });
+
+        closeModalBtn.addEventListener('click', closeModal);
+        window.addEventListener('click', (e) => {
+            if (e.target === detailModal) closeModal();
+        });
+    </script>
+</body>
+</html>
